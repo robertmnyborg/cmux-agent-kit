@@ -426,14 +426,6 @@ const ACT = {
   ended:   { label: "Ended",       color: "#8E8E9366", loud: false },
 };
 const nowEpoch = () => data.clock()?.epoch ?? 0;
-function ago(secs) {
-  const s = Math.max(0, Math.floor(secs));
-  if (s < 60) return s + "s";
-  const m = Math.floor(s / 60);
-  if (m < 60) return m + "m";
-  const h = Math.floor(m / 60);
-  return h < 48 ? h + "h" : Math.floor(h / 24) + "d";
-}
 function cleanTitle(t) {
   let s = t ?? "";
   let child = false;
@@ -495,10 +487,11 @@ function sessionRow(r) {
         .color(() => (meta().loud ? "primary" : "secondary"))
         .lineLimit(1).truncation("tail").marquee().layoutPriority(1),
       Spacer({ minLength: 0 }),
-      // The rail is narrow: color says the state, the right edge says how long.
-      Text(() => (r().state === "needs" ? "input " : "")
-          + (r().subs ? r().subs + " sub \u00b7 " : "")
-          + (r().since ? ago(nowEpoch() - r().since) : ""))
+      // Color says the state; the right edge names only what changes the
+      // action (a prompt to answer, subagents running). No timers: how long
+      // a row has waited never changes what to do next.
+      Text(() => [r().state === "needs" ? "input" : "", r().subs ? r().subs + " sub" : ""]
+          .filter(Boolean).join(" \u00b7 "))
         .font(10).monospaced().color(() => meta().color).lineLimit(1).fixedSize(),
     ]),
     ForEach({ items: () => (r().ask ? [{ k: "ask" }] : []), key: (x) => x.k }, () =>
@@ -601,7 +594,6 @@ function waitingStrip() {
         Text(() => r().name).font(11).weight("semibold").lineLimit(1).truncation("tail").layoutPriority(1),
         Text(() => r().ws).font(10).color("tertiary").lineLimit(1).truncation("tail"),
         Spacer({ minLength: 0 }),
-        Text(() => ago(nowEpoch() - r().last)).font(10).monospaced().color("tertiary").fixedSize(),
       ])
         .paddingHorizontal(10).paddingVertical(3).cornerRadius(6)
         .hoverBackground("#7f7f7f24").frame({ maxWidth: "infinity" })

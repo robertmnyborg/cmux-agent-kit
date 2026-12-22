@@ -109,7 +109,7 @@ A cmux custom sidebar (cmux's beta sidebar runtime) that replaces each workspace
 | Blue | Working | Running now (grey "No activity" after 30 quiet minutes) |
 | Grey | Idle | Read and waiting |
 
-A "Waiting on you" strip at the top lists every red and orange session across all workspaces with how long it has waited. Click a row to jump to that tab. Spin-offs (tabs titled `↳ ...`) nest under their parent, and a `MAIN:` title prefix is dropped. Quiet rows show only on the selected workspace. The workspace's latest message shows under the session that sent it. Folders (workspace groups), drag to reorder, rename and the right-click menus from cmux's `workspaces` template still work.
+A "Waiting on you" strip at the top lists every red and orange session across all workspaces. Rows carry no timers: how long a session has waited does not change what you do next. Click a row to jump to that tab. Spin-offs (tabs titled `↳ ...`) nest under their parent, and a `MAIN:` title prefix is dropped. Quiet rows show only on the selected workspace. The workspace's latest message shows under the session that sent it. Folders (workspace groups), drag to reorder, rename and the right-click menus from cmux's `workspaces` template still work.
 
 ```sh
 mkdir -p ~/.config/cmux/sidebars
