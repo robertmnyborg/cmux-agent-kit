@@ -1,0 +1,11 @@
+{
+  "name": "cmux-agent-kit",
+  "owner": { "name": "Robert Nyborg" },
+  "plugins": [
+    {
+      "name": "thread-view",
+      "description": "Draws a Claude Code conversation as a thread with collapsible lines: prompts at the left edge, replies, tools and subagents indented under them",
+      "source": "./mods/thread-view"
+    }
+  ]
+}

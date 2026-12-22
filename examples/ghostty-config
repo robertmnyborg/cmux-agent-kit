@@ -1,0 +1,7 @@
+# thread-view: ctrl+z = previous prompt, ctrl+x = next prompt (sent as alt+z / alt+x).
+# With shift, the originals: ctrl+shift+z suspends, ctrl+shift+x starts Claude Code's ctrl+x shortcuts.
+# Applies to every cmux terminal, not only Claude Code tabs.
+keybind = ctrl+z=text:\x1bz
+keybind = ctrl+x=text:\x1bx
+keybind = ctrl+shift+z=text:\x1a
+keybind = ctrl+shift+x=text:\x18
