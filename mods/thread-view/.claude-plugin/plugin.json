@@ -1,0 +1,6 @@
+{
+  "name": "thread-view",
+  "version": "0.1.0",
+  "description": "Draws the conversation as a thread: your prompts at the left edge, replies, tools and subagents indented under them",
+  "types": "./types/index.d.ts"
+}

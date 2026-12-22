@@ -1,6 +1,6 @@
 # cmux-agent-kit
 
-Three small scripts for running many Claude Code sessions in [cmux](https://github.com/manaflow-ai/cmux): pair two tabs side by side, spin a side thread into a fresh session with a written brief, and open a two-agent split. Stock cmux, no fork. They use only the public `cmux` CLI and `~/.config/cmux/cmux.json` actions, so cmux updates do not break them.
+Three small scripts and one Claude Code plugin for running many Claude Code sessions in [cmux](https://github.com/manaflow-ai/cmux): pair two tabs side by side, spin a side thread into a fresh session with a written brief, open a two-agent split, and draw each conversation as a thread with [collapsible lines](#thread-view). Stock cmux, no fork. The scripts use only the public `cmux` CLI and `~/.config/cmux/cmux.json` actions, so cmux updates do not break them.
 
 Tested against cmux 0.64.25 (106) on macOS.
 
@@ -63,6 +63,40 @@ export CMUX_TANDEM_RIGHT_CMD="claude --model opus"    # default: claude
 Inside cmux the current pane is the left side, so `CMUX_TANDEM_LEFT_CMD` applies only when you launch from outside. The original harness ran `agy --dangerously-skip-permissions`; this kit does not. Add that flag to the env var yourself if you want it.
 
 `skills/tandem` lets you type "/tandem" in Claude Code to run it.
+
+## thread-view
+
+Draws a Claude Code conversation like a Reddit thread, so you can tell your prompts from the replies. Your prompts sit at the left edge with an orange marker. Replies are one level in, tool calls two, subagent steps three.
+
+![A conversation with one prompt and one reply folded](docs/images/thread-view/example.png)
+
+Type these in Claude Code, one at a time:
+
+```
+/plugin marketplace add robertmnyborg/cmux-agent-kit
+/plugin install thread-view@cmux-agent-kit
+```
+
+Then:
+
+1. Add `"tui": "fullscreen"` to `~/.claude/settings.json`. Without it the lines show, but clicks do nothing.
+2. Restart Claude Code.
+
+Click a marker (▼) or its line to fold what hangs from it. Click again to open it.
+
+| Click | Folds |
+|---|---|
+| Orange marker or blue line | Everything up to your next prompt |
+| Purple marker or line | The tool calls under that reply |
+| Teal line | A subagent's steps |
+
+A shut fold says what it hides, such as `3 steps · 3 commands · 1 failed`. Folds last for the session.
+
+alt+z jumps to your previous prompt and alt+x to the next one. To use ctrl+z and ctrl+x in cmux, add the lines in `examples/ghostty-config` to `~/.config/ghostty/config` and run `cmux reload-config`. That changes both keys in every cmux terminal: suspend moves to ctrl+shift+z.
+
+Needs `jq`. Tested on Claude Code 2.1.354 on macOS. A resumed session shows its Agent calls without the subagent steps.
+
+Turn it off with `/plugin disable thread-view@cmux-agent-kit`. Run its tests with `claude plugin test mods/thread-view`.
 
 ## cmux behaviors worth knowing
 
