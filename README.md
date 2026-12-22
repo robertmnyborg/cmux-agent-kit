@@ -1,6 +1,6 @@
 # cmux-agent-kit
 
-Three small scripts and one Claude Code plugin for running many Claude Code sessions in [cmux](https://github.com/manaflow-ai/cmux): pair two tabs side by side, spin a side thread into a fresh session with a written brief, open a two-agent split, and draw each conversation as a thread with [collapsible lines](#thread-view). Stock cmux, no fork. The scripts use only the public `cmux` CLI and `~/.config/cmux/cmux.json` actions, so cmux updates do not break them.
+Three small scripts, one Claude Code plugin and one cmux sidebar for running many Claude Code sessions in [cmux](https://github.com/manaflow-ai/cmux): pair two tabs side by side, spin a side thread into a fresh session with a written brief, open a two-agent split, and draw each conversation as a thread with [collapsible lines](#thread-view), and see which session needs you in the [left sidebar](#action-rail). Stock cmux, no fork. The scripts use only the public `cmux` CLI and `~/.config/cmux/cmux.json` actions, so cmux updates do not break them.
 
 Tested against cmux 0.64.25 (106) on macOS.
 
@@ -97,6 +97,27 @@ alt+z jumps to your previous prompt and alt+x to the next one. To use ctrl+z and
 Needs `jq`. Tested on Claude Code 2.1.354 on macOS. A resumed session shows its Agent calls without the subagent steps.
 
 Turn it off with `/plugin disable thread-view@cmux-agent-kit`. Run its tests with `claude plugin test mods/thread-view`.
+
+## action-rail
+
+A cmux custom sidebar (cmux's beta sidebar runtime) that replaces each workspace's card with one row per Claude session and what it needs from you:
+
+| Dot | State | Means |
+|---|---|---|
+| Red | Needs input | Blocked on a permission or question prompt |
+| Orange | Your turn | Finished a turn you have not read |
+| Blue | Working | Running now (grey "No activity" after 30 quiet minutes) |
+| Grey | Idle | Read and waiting |
+
+A "Waiting on you" strip at the top lists every red and orange session across all workspaces with how long it has waited. Click a row to jump to that tab. Spin-offs (tabs titled `↳ ...`) nest under their parent, and a `MAIN:` title prefix is dropped. Quiet rows show only on the selected workspace. The workspace's latest message shows under the session that sent it. Folders (workspace groups), drag to reorder, rename and the right-click menus from cmux's `workspaces` template still work.
+
+```sh
+mkdir -p ~/.config/cmux/sidebars
+cp sidebars/action-rail.js ~/.config/cmux/sidebars/
+cmux sidebar validate action-rail && cmux sidebar select action-rail
+```
+
+Back to the stock sidebar: right-click the sidebar button and pick the default. Colors are in the `ACT` table near the middle of the file; the file reloads on save.
 
 ## cmux behaviors worth knowing
 
