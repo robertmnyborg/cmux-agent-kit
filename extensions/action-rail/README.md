@@ -10,7 +10,7 @@ cmux ext add https://github.com/robertmnyborg/cmux-agent-kit/tree/main/extension
 
 cmux shows a card and asks you to install it. Then place the section from the sidebar's edit mode.
 
-The manifest `cmux-app.json` lists every permission it asks for and why. It reads the last lines of a waiting session's terminal to show what the session said. It makes no network calls.
+The manifest `cmux-app.json` lists every permission it asks for and why. It reads the last lines of a finished session's terminal to show what the session said. It makes no network calls.
 
 ## Change it
 

@@ -71,7 +71,8 @@ export const renderSidebar = sidebar(() => {
   const selected = computed(() => {
     const open = (windows() ?? []).map((w) => w.record as unknown as { open?: boolean; order?: number; workspace_key?: string })
       .filter((r) => r.open).sort((a, b) => (a.order ?? 0) - (b.order ?? 0))[0]
-    return (list().find((w) => (w.extra as Record<string, unknown> | undefined)?.key === open?.workspace_key) ?? list().find((w) => w.focused))?.id
+    const key = open?.workspace_key
+    return ((key && list().find((w) => (w.extra as Record<string, unknown> | undefined)?.key === key)) || list().find((w) => w.focused))?.id
   })
 
   // Every Claude (or agy) session, by workspace, in tab order.
@@ -106,13 +107,15 @@ export const renderSidebar = sidebar(() => {
   const waiting = computed(() => [...sessions().values()].flat().filter((s) => ACT[s.state].loud)
     .sort((a, b) => (a.state === b.state ? a.at - b.at : a.state === "needs" ? -1 : 1)))
 
-  // Read a waiting session's screen once per turn, for its last paragraph.
+  // Read a finished session's screen once per turn, for its last paragraph. A blocked session has no
+  // "done" line for this turn, so its screen would give the previous turn's words.
   effect(() => {
     for (const s of waiting()) {
+      if (s.state !== "turn") continue
       if (untrack(words)[s.terminal]?.at === s.at) continue
       setWords((w) => ({ ...w, [s.terminal]: { at: s.at, text: "" } }))
       cmux.terminal.screen.read({ terminal: s.terminal, unwrap: true }).then(
-        (r) => setWords((w) => ({ ...w, [s.terminal]: { at: s.at, text: lastWords(r.text) } })),
+        (r) => setWords((w) => ({ ...w, [s.terminal]: w[s.terminal]?.at === s.at ? { at: s.at, text: lastWords(r.text) } : w[s.terminal]! })),
         fail(`Could not read ${s.name}`),
       )
     }
@@ -171,7 +174,11 @@ export const renderSidebar = sidebar(() => {
     const order = (await cmux.workspace.placement.list({})).filter((p) => p.workspace.workspace_id !== id)
     // Pinned workspaces stay on top, so a drop among them means the first place below.
     const pinned = (ws: string | undefined) => !!(byId().get(ws ?? "")?.extra as Record<string, unknown> | undefined)?.pinned
-    const next = above?.kind === "ws" && (pinned(id) || !pinned(above.ref)) ? order.findIndex((p) => p.workspace.workspace_id === above.ref) + 1 : 0
+    // Under a folder's header: the place of the folder's first workspace.
+    const first = above?.kind === "folder" ? list().find((w) => w.group_id === above.ref && w.id !== id)?.id : undefined
+    const at = (ws: string | undefined) => order.findIndex((p) => p.workspace.workspace_id === ws)
+    const next = !above || (pinned(above.kind === "ws" ? above.ref : first) && !pinned(id)) ? 0
+      : above.kind === "ws" ? at(above.ref) + 1 : Math.max(at(first), 0)
     await cmux.workspace.place({ workspace: id, group, index: next })
   }
   const drop = (id: string, index: number) => move(id, index).catch(fail("Could not move the workspace"))
@@ -214,7 +221,7 @@ export const renderSidebar = sidebar(() => {
 
   const sessionRow = (s: () => Session): View => {
     const look = () => ACT[s().state]
-    const message = () => (look().loud ? oneLine(words()[s().terminal]?.text ?? "", 84) : "")
+    const message = () => (s().state === "turn" ? oneLine(words()[s().terminal]?.text ?? "", 84) : "")
     const lines = () => Math.ceil(message().length / 28)
     return clickable(() => 24 + (lines() ? lines() * 14 + 4 : 0), VStack({ spacing: 2, alignment: "leading" }, [
       HStack({ spacing: 6 }, [

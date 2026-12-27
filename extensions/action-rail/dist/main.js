@@ -2676,7 +2676,8 @@
     const folder = (id) => (groups() ?? []).find((g) => g.id === id);
     const selected = computed(() => {
       const open = (windows() ?? []).map((w) => w.record).filter((r) => r.open).sort((a, b) => (a.order ?? 0) - (b.order ?? 0))[0];
-      return (list().find((w) => w.extra?.key === open?.workspace_key) ?? list().find((w) => w.focused))?.id;
+      const key = open?.workspace_key;
+      return (key && list().find((w) => w.extra?.key === key) || list().find((w) => w.focused))?.id;
     });
     const sessions = computed(() => {
       const agentAt = new Map((agentList() ?? []).map((a) => [a.terminal_id, a]));
@@ -2715,10 +2716,12 @@
     const waiting = computed(() => [...sessions().values()].flat().filter((s) => ACT[s.state].loud).sort((a, b) => a.state === b.state ? a.at - b.at : a.state === "needs" ? -1 : 1));
     effect(() => {
       for (const s of waiting()) {
+        if (s.state !== "turn")
+          continue;
         if (untrack(words)[s.terminal]?.at === s.at)
           continue;
         setWords((w) => ({ ...w, [s.terminal]: { at: s.at, text: "" } }));
-        cmux.terminal.screen.read({ terminal: s.terminal, unwrap: true }).then((r) => setWords((w) => ({ ...w, [s.terminal]: { at: s.at, text: lastWords(r.text) } })), fail(`Could not read ${s.name}`));
+        cmux.terminal.screen.read({ terminal: s.terminal, unwrap: true }).then((r) => setWords((w) => ({ ...w, [s.terminal]: w[s.terminal]?.at === s.at ? { at: s.at, text: lastWords(r.text) } : w[s.terminal] })), fail(`Could not read ${s.name}`));
       }
     });
     const count = (ids) => {
@@ -2763,7 +2766,9 @@
       const group = above?.group ?? null;
       const order = (await cmux.workspace.placement.list({})).filter((p) => p.workspace.workspace_id !== id);
       const pinned = (ws) => !!byId().get(ws ?? "")?.extra?.pinned;
-      const next = above?.kind === "ws" && (pinned(id) || !pinned(above.ref)) ? order.findIndex((p) => p.workspace.workspace_id === above.ref) + 1 : 0;
+      const first = above?.kind === "folder" ? list().find((w) => w.group_id === above.ref && w.id !== id)?.id : undefined;
+      const at = (ws) => order.findIndex((p) => p.workspace.workspace_id === ws);
+      const next = !above || pinned(above.kind === "ws" ? above.ref : first) && !pinned(id) ? 0 : above.kind === "ws" ? at(above.ref) + 1 : Math.max(at(first), 0);
       await cmux.workspace.place({ workspace: id, group, index: next });
     };
     const drop = (id, index) => move(id, index).catch(fail("Could not move the workspace"));
@@ -2795,7 +2800,7 @@
     const progress = (s) => s.state === "needs" ? big(BLOCKED) : s.state === "working" ? big(WORKING) : s.state === "turn" ? Circle().fill(ACT.turn.color).frame({ width: 9, height: 9 }) : null;
     const sessionRow = (s) => {
       const look = () => ACT[s().state];
-      const message = () => look().loud ? oneLine(words()[s().terminal]?.text ?? "", 84) : "";
+      const message = () => s().state === "turn" ? oneLine(words()[s().terminal]?.text ?? "", 84) : "";
       const lines = () => Math.ceil(message().length / 28);
       return clickable(() => 24 + (lines() ? lines() * 14 + 4 : 0), VStack({ spacing: 2, alignment: "leading" }, [
         HStack({ spacing: 6 }, [
