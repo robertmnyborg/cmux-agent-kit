@@ -1,0 +1,24 @@
+{
+  "$schema": "https://cmux.dev/schemas/cmux-app/2.json",
+  "manifestVersion": 2,
+  "id": "local/action-rail",
+  "name": "Action rail",
+  "version": "0.1.0",
+  "description": "The workspace list, showing each Claude session and what it needs from you.",
+  "engines": { "cmux": "^2.0" },
+  "runtime": { "main": "dist/main.js" },
+  "implements": { "cmux.sidebar/1": { "export": "renderSidebar" } },
+  "scopes": {
+    "workspace:read": "List your workspaces, panes and tabs.",
+    "workspace:write": "Rename and move workspaces from the menu or by dragging.",
+    "actions:run": "Show the workspace or session you click.",
+    "workspace_group:read": "List your folders.",
+    "workspace_group:write": "Collapse, rename and ungroup folders.",
+    "agent:read": "Show which sessions are working or waiting.",
+    "notification:read": "Show which finished sessions you have not read.",
+    "notification:write": "Mark a session read from its menu.",
+    "window_record:read": "Highlight the workspace you are in.",
+    "terminal:read": "Show the last thing a waiting session said."
+  },
+  "files": ["dist/"]
+}

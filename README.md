@@ -1,8 +1,17 @@
 # cmux-agent-kit
 
-Three small scripts, one Claude Code plugin and one cmux sidebar for running many Claude Code sessions in [cmux](https://github.com/manaflow-ai/cmux): pair two tabs side by side, spin a side thread into a fresh session with a written brief, open a two-agent split, and draw each conversation as a thread with [collapsible lines](#thread-view), and see which session needs you in the [left sidebar](#action-rail). Stock cmux, no fork. The scripts use only the public `cmux` CLI and `~/.config/cmux/cmux.json` actions, so cmux updates do not break them.
+Scripts, a Claude Code plugin and a cmux sidebar for running many Claude Code sessions in [cmux](https://github.com/manaflow-ai/cmux): pair two tabs side by side, spin a side thread into a fresh session with a written brief, open a two-agent split, draw each conversation as a thread with [collapsible lines](#thread-view), and see which session needs you in the [left sidebar](#action-rail). Stock cmux, no fork.
 
-Tested against cmux 0.64.25 (106) on macOS.
+cmux 2.0 (the NIGHTLY app) replaced the CLI, so check your version:
+
+| Part | cmux 0.6x | cmux 2.0 |
+|---|---|---|
+| `cmux-spinoff` | yes | yes |
+| action-rail | `sidebars/action-rail.js` | `extensions/action-rail` |
+| thread-view | yes | yes |
+| `cmux-pair`, `cmux-tandem` | yes | no |
+
+Tested on macOS with cmux 0.64.25 (106) and, for the 2.0 column, 2.0.0 nightly 5202198722401.
 
 Why a kit: a long Claude Code session is the biggest cost driver. In one two-week measurement (via `npx ccusage`), a single 8-day session accounted for 48% of total spend. `cmux-spinoff` moves a side thread out of that session. The child starts from a 60-line brief instead of the full transcript.
 
@@ -40,9 +49,9 @@ cmux-spinoff "Rate limit audit" ~/.overworld/handoffs/2026-10-21-rate-limit-audi
 cmux-spinoff "Rate limit audit" brief.md --focus    # also jump to the new tab
 ```
 
-Runs only inside a cmux terminal (`$CMUX_SURFACE_ID` must be set). The bundled skill `skills/spinoff` makes Claude write the brief for you: say "/spinoff" and it writes Goal, Decided, Facts with sources, Files, Open questions, and First step, then calls the script. Rule baked into the skill: the parent does not continue the side thread afterwards, and no secrets go into the brief.
+Runs only inside a cmux terminal. Set `CMUX_SPINOFF_CMD` to start something other than `claude`. The bundled skill `skills/spinoff` makes Claude write the brief for you: say "/spinoff" and it writes Goal, Done means, Decided, Facts with sources, Files, Open questions, and First step, then calls the script. Give it several unrelated jobs in one prompt and it opens one tab per job, each with your exact words in its brief. Rule baked into the skill: the parent does not continue the side thread afterwards, and no secrets go into the brief.
 
-Each edge is one JSON line: `parent`, `child` (surface UUIDs), `workspace`, `title`, `brief`, `at`.
+Each edge is one JSON line: `parent`, `child` (tab ids from cmux), `workspace`, `title`, `brief`, `at`.
 
 ## cmux-tandem
 
@@ -111,15 +120,23 @@ A cmux custom sidebar (cmux's beta sidebar runtime) that replaces each workspace
 
 A "Waiting on you" strip at the top lists every red and orange session across all workspaces. Rows carry no timers: how long a session has waited does not change what you do next. Click a row to jump to that tab. Spin-offs (tabs titled `↳ ...`) nest under their parent, and a `MAIN:` title prefix is dropped. Quiet rows show only on the selected workspace. The workspace's latest message shows under the session that sent it. Folders (workspace groups), drag to reorder, rename and the right-click menus from cmux's `workspaces` template still work.
 
+On cmux 2.0, install the extension. It draws small pictures where the older sidebar draws dots:
+
+```sh
+cmux ext add https://github.com/robertmnyborg/cmux-agent-kit/tree/main/extensions/action-rail
+```
+
+On cmux 0.6x, copy the sidebar file:
+
 ```sh
 mkdir -p ~/.config/cmux/sidebars
 cp sidebars/action-rail.js ~/.config/cmux/sidebars/
 cmux sidebar validate action-rail && cmux sidebar select action-rail
 ```
 
-Back to the stock sidebar: right-click the sidebar button and pick the default. Colors are in the `ACT` table near the middle of the file; the file reloads on save.
+To go back to the stock sidebar on 0.6x, right-click the sidebar button and pick the default. Colors are in the `ACT` table near the middle of the file; the file reloads on save.
 
-## cmux behaviors worth knowing
+## cmux 0.6x behaviors worth knowing
 
 - `close-surface` refuses the last tab in a space (`invalid_state`). Use `close-workspace`.
 - Dragging a tab between spaces in the UI emits `surface.closed` then `surface.created`, not `surface.moved`. Only the CLI `move-surface` emits `surface.moved`.
