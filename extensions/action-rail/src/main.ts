@@ -225,7 +225,8 @@ export const renderSidebar = sidebar(() => {
     const lines = () => Math.ceil(message().length / 28)
     return clickable(() => 24 + (lines() ? lines() * 14 + 4 : 0), VStack({ spacing: 2, alignment: "leading" }, [
       HStack({ spacing: 6 }, [
-        () => (s().spinoff ? Text("↳").font(11).color("tertiary") : null),
+        // Without a fixed size a long name squeezes the arrow to nothing.
+        () => (s().spinoff ? Text("↳").font(11).color("tertiary").fixedSize().layoutPriority(2) : null),
         () => model(s()),
         () => progress(s()),
         () => (s().mark === "MAIN" ? Text("MAIN").font(9).color("tertiary").fixedSize()
@@ -235,7 +236,7 @@ export const renderSidebar = sidebar(() => {
         Spacer(),
       ]),
       () => (message() ? Text(message()).font(11).color("secondary").padding({ leading: 20 }) : null),
-    ]).padding({ leading: s().spinoff ? 16 : 6, trailing: 6, top: 4, bottom: 4 }),
+    ]).padding(() => ({ leading: s().spinoff ? 16 : 6, trailing: 6, top: 4, bottom: 4 })),
     () => (look().loud ? look().color + "33" : "#77778833"), () => openSession(s()),
     () => [Button("Open session", () => openSession(s())), Button("Mark read", () => markRead(s()))])
       .background(() => (look().loud ? look().color + "1f" : null))
